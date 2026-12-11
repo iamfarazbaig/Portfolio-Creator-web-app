@@ -128,6 +128,7 @@ router.post(
 router.delete("/comment/:id/:comment_id", auth, async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json({ msg: "Posts not found" });
     //pull out comment to delete.foreach comment, check if comment id is equal to params comment_id
     const comment = post.comments.find(
       comment => comment.id === req.params.comment_id
@@ -143,9 +144,8 @@ router.delete("/comment/:id/:comment_id", auth, async (req, res) => {
     }
 
     //get remove index
-    const removeIndex = post.comments
-      .map(comment => comment.user.toString())
-      .indexOf(req.user.id);
+    const removeIndex = post.comments.findIndex(item => item.id === req.params.comment_id);
+    if (removeIndex < 0) return res.status(404).json({ msg: "Comment does not exist" });
     post.comments.splice(removeIndex, 1);
     await post.save();
     res.json(post.comments);

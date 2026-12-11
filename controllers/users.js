@@ -12,7 +12,10 @@ exports.user = async (req, res) => {
     //if any of the validation above fails
     return res.status(400).json({ errors: errors.array() });
   }
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body || {};
+  if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string" || Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({ errors: [{ msg: "Invalid registration data" }] });
+  }
 
   try {
     let user = await User.findOne({ email });
