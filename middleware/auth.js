@@ -10,7 +10,10 @@ module.exports = function(req, res, next) {
   }
   //Verify token
   try {
-    const decoded = jwt.verify(token, keys.secretOrKey); //decode token
+    const decoded = jwt.verify(token, keys.secretOrKey, { algorithms: ["HS256"] });
+    if (!decoded || !decoded.user || typeof decoded.user.id !== "string" || !/^[a-fA-F0-9]{24}$/.test(decoded.user.id)) {
+      return res.status(401).json({ msg: "Token is not valid" });
+    }
     req.user = decoded.user;
     next();
   } catch (err) {

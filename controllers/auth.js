@@ -21,7 +21,10 @@ exports.postAuth = async (req, res) => {
     //if any of the validation above fails
     return res.status(400).json({ errors: errors.array() });
   }
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string" || !password) {
+    return res.status(400).json({ errors: [{ msg: "Invalid Credentials" }] });
+  }
 
   try {
     let user = await User.findOne({ email });
