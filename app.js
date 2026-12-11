@@ -1,5 +1,5 @@
 const express = require("express");
-require("newrelic");
+if (process.env.NEW_RELIC_LICENSE_KEY) require("newrelic");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const morgan = require("morgan");
@@ -14,7 +14,10 @@ app.use(
 );
 
 //Connect to MongoDB
-connectMongo().catch(err => console.log(err));
+connectMongo().catch(() => {
+  console.error("Database configuration or connection failed");
+  process.exit(1);
+});
 
 //Morgan logger
 if (app.get("env") === "development") {
