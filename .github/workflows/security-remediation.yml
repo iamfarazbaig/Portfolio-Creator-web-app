@@ -22,16 +22,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Repair dependency resolution and audit
+      - name: Resolve manifest and regenerate candidate lockfile
         run: |
-          if [ "${{ matrix.project }}" = "client" ]; then
-            npm pkg set 'dependencies.react-scripts=5.0.1' 'dependencies.axios=^1.0.0' 'dependencies.moment=^2.29.4'
-          else
-            npm pkg set 'dependencies.jsonwebtoken=^9.0.0' 'dependencies.express=^4.21.2' 'dependencies.pug=^3.0.3'
-          fi
+          rm -f package-lock.json
           npm install --package-lock-only --ignore-scripts --legacy-peer-deps --no-audit
-          npm audit fix --package-lock-only --ignore-scripts --legacy-peer-deps || true
-          npm audit --json > security-audit.json || true
+      - name: Record security audit
+        run: |
+          status=0
+          npm audit --json > security-audit.json || status=$?
+          node -e "const a=require('./security-audit.json'); if(a.error || !a.metadata || !a.vulnerabilities) process.exit(1)"
+          echo "Audit exit status: $status (enforced separately below)"
       - name: Upload candidate lockfile and audit
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -40,13 +40,18 @@ jobs:
             ${{ matrix.project }}/package.json
             ${{ matrix.project }}/package-lock.json
             ${{ matrix.project }}/security-audit.json
-      - name: Install and verify
+      - name: Clean install
+        run: npm ci --ignore-scripts --legacy-peer-deps
+      - name: Run tests
         run: |
-          npm ci --ignore-scripts --legacy-peer-deps
           if [ "${{ matrix.project }}" = "client" ]; then
             CI=true npm test -- --watchAll=false
-            npm run build
           else
             npm test
           fi
-          npm audit --audit-level=low
+      - name: Build application
+        if: ${{ !cancelled() && matrix.project == 'client' }}
+        run: npm run build
+      - name: Enforce security audit
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=low
