@@ -2,9 +2,7 @@ const Profile = require("../models/Profile");
 const User = require("../models/User");
 const Post = require("../models/Post");
 
-const keys = require("../config/keys");
-const request = require("request");
-const { validationResult } = require("express-validator/check");
+const { validationResult } = require("express-validator");
 //get current user profile
 exports.currentUser = async (req, res) => {
   try {
@@ -197,26 +195,22 @@ exports.deleteEducation = async (req, res) => {
 };
 
 //get github repo
-exports.getGithub = (req, res) => {
+exports.getGithub = async (req, res) => {
+  const username = req.params.username;
+  if (typeof username !== "string" || !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/.test(username)) {
+    return res.status(400).json({ msg: "Invalid GitHub username" });
+  }
+  const headers = { "user-agent": "node-js", accept: "application/vnd.github+json" };
+  if (process.env.GITHUB_API_TOKEN) headers.authorization = "Bearer " + process.env.GITHUB_API_TOKEN;
   try {
-    const options = {
-      uri: `https://api.github.com/users/${
-        req.params.username
-      }/repos?per_page=5&sort=created:asc&client_id=${
-        keys.githubClientId
-      }&client_secret=${keys.githubSecretId}`,
-      method: "GET",
-      headers: { "user-agent": "node-js" }
-    };
-    request(options, (error, response, body) => {
-      if (error) console.error(error);
-      if (response.statusCode !== 200) {
-        return res.status(404).json({ msg: "No github profile found" });
-      }
-      res.json(JSON.parse(body));
+    const response = await fetch("https://api.github.com/users/" + encodeURIComponent(username) + "/repos?per_page=5&sort=created:asc", {
+      headers, redirect: "error", signal: AbortSignal.timeout(10000)
     });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send("Server Error");
+    if (!response.ok) return res.status(response.status === 404 ? 404 : 502).json({ msg: "GitHub API unavailable" });
+    const body = await response.json();
+    if (!Array.isArray(body)) return res.status(502).json({ msg: "GitHub API unavailable" });
+    return res.json(body);
+  } catch {
+    return res.status(502).json({ msg: "GitHub API unavailable" });
   }
 };

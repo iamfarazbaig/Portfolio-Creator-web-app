@@ -32,7 +32,7 @@ test("JWT only accepts signed user identities with the expected shape", () => {
 test("login rejects structured input before database lookup", async () => {
   let queries=0;
   const auth=load("controllers/auth.js", {
-    "express-validator/check": {validationResult:()=>({isEmpty:()=>true})},
+    "express-validator": {validationResult:()=>({isEmpty:()=>true})},
     bcryptjs:{},jsonwebtoken:{}, "../config/keys":{},
     "../models/User":{findOne(){queries++;}}
   });
@@ -44,7 +44,7 @@ test("login rejects structured input before database lookup", async () => {
 test("registration rejects structured input and oversized bcrypt passwords",async()=>{
   let queries=0;
   const users=load("controllers/users.js",{
-    "express-validator/check":{validationResult:()=>({isEmpty:()=>true})},
+    "express-validator":{validationResult:()=>({isEmpty:()=>true})},
     bcryptjs:{},gravatar:{},jsonwebtoken:{}, "../config/keys":{},
     "../models/User":{findOne(){queries++;}}
   });
@@ -57,7 +57,7 @@ test("comment deletion targets requested comment and enforces ownership",async()
   let handler, post;
   const router={post(){},get(){},delete(route,...handlers){if(route==="/comment/:id/:comment_id")handler=handlers[handlers.length-1];}};
   load("routes/posts.js",{
-    express:{Router:()=>router},"express-validator/check":{check:()=>({not(){return this;},isEmpty(){return this;}})},
+    express:{Router:()=>router},"express-validator":{check:()=>({not(){return this;},isEmpty(){return this;}})},
     "../middleware/auth":()=>{},"../models/Post":{findById:async()=>post},"../models/Profile":{},"../models/User":{}
   });
   post={comments:[{id:"first",user:"owner"},{id:"second",user:"owner"},{id:"third",user:"other"}],save:async()=>{}};

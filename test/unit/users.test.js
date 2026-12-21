@@ -1,3 +1,4 @@
+const { describe, beforeEach, it } = require("node:test");
 // const request = require("supertest");
 // let server;
 //
@@ -33,15 +34,13 @@ describe("postModelTests", () => {
     avatar: "ewfewefwefef"
   };
 
-  it("should validate a user with a name,email,password,avatar", done => {
+  it("should validate a user with a name,email,password,avatar", async () => {
     const m = new userModel(userPayload);
-    m.validate(err => {
-      should.not.exist(err);
+    await m.validate();
       m.name.toString().should.equal(userPayload.name);
       m.email.toString().should.equal(userPayload.email);
       m.password.toString().should.equal(userPayload.password);
       m.avatar.toString().should.equal(userPayload.avatar);
-      done();
-    });
+
   });
 });

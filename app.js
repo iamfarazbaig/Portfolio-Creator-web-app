@@ -1,5 +1,5 @@
 const express = require("express");
-require("newrelic");
+if (process.env.NEW_RELIC_LICENSE_KEY) require("newrelic");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const morgan = require("morgan");
@@ -9,12 +9,16 @@ const app = express();
 //Helmet helps to secure Express apps by setting various HTTP headers.
 app.use(
   helmet({
-    dnsPrefetchControl: { allow: "true" }
+    dnsPrefetchControl: { allow: true },
+    contentSecurityPolicy: { directives: { "style-src": ["'self'", "'unsafe-inline'", "https://use.fontawesome.com"], "font-src": ["'self'", "https://use.fontawesome.com", "data:"], "img-src": ["'self'", "data:", "https:"] } }
   })
 );
 
 //Connect to MongoDB
-connectMongo().catch(err => console.log(err));
+connectMongo().catch(() => {
+  console.error("Database configuration or connection failed");
+  process.exit(1);
+});
 
 //Morgan logger
 if (app.get("env") === "development") {
