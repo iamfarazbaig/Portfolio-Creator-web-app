@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { check } = require("express-validator/check/index");
+const { check } = require("express-validator");
 const usersController = require("../controllers/users");
 
 router.post(

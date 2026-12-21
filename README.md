@@ -143,3 +143,15 @@ mongoDB=https://cloud.mongodb.com/v2/5bdb868fc56c9822a3a1837b#clusters/detail/As
 [ci]: ./ci.png
 [test]: ./testing.png
 [analytics]: ./analytics.png
+
+## Security configuration
+
+Before running or deploying, configure a newly generated `JWT_SECRET` (at least 32 random bytes) and `MONGODB_URI` in the deployment secret store or process environment. The GitHub public repository lookup works without credentials; optionally set `GITHUB_API_TOKEN` for authenticated API requests. Set `NEW_RELIC_LICENSE_KEY` only if monitoring is needed. Tests can use `MONGODB_TEST_URI` or the existing local test database.
+
+Previously committed credentials must be revoked or rotated at the issuing services. Never reuse old values, commit environment files, or place credentials in URLs. Changing the JWT signing secret invalidates old sessions. Removing current source values does not remove them from Git history.
+
+## Dependency verification
+
+Use Node.js 24. Install and test the server with `npm ci && npm test`; install and test the client with `npm ci --prefix client && npm test --prefix client`. Start the server with `npm start` and the Vite development server with `npm run client`. Build the production client via `npm run build --prefix client`; Express serves the resulting `client/build` directory. Run `npm audit --audit-level=low` in both directories.
+
+The environment variables documented above must be configured in deployment before switching to this release. Previously committed credentials must be revoked or rotated separately; deleting them from the current source does not invalidate historical copies.

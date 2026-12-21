@@ -3,41 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "server": "nodemon server.js",
-    "test": "nyc --reporter=html mocha test/**/*.js --exit",
+    "server": "node --watch server.js",
+    "test": "node --test test/unit/*.test.js test/security/*.test.js",
     "client": "npm start --prefix client",
     "dev": "concurrently \"npm run start\" \"npm run client\"",
-    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix client && npm run build --prefix client"
+    "heroku-postbuild": "npm ci --include=dev --prefix client && npm run build --prefix client",
+    "start": "node server.js"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "config": "^3.1.0",
-    "cookie-parser": "~1.4.4",
-    "cross-env": "^5.2.0",
-    "debug": "~2.6.9",
-    "express": "^4.16.4",
-    "express-validator": "^5.3.1",
-    "gravatar": "^1.8.0",
-    "helmet": "^3.18.0",
-    "http-errors": "~1.6.3",
-    "jsonwebtoken": "^8.5.1",
-    "mongoose": "^5.7.5",
-    "morgan": "~1.9.1",
-    "newrelic": "^5.8.0",
-    "passport": "^0.4.0",
-    "pug": "^2.0.3",
-    "request": "^2.88.0",
-    "save-dev": "^2.0.0"
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "express-validator": "^7.3.1",
+    "gravatar": "^1.8.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.10.1",
+    "newrelic": "^14.16.0"
   },
   "devDependencies": {
-    "chai": "^4.2.0",
-    "concurrently": "^4.1.0",
-    "mocha": "^6.1.4",
-    "nodemon": "^1.19.0",
-    "nyc": "^14.1.1",
-    "prettier": "^1.17.0",
-    "should": "^13.2.3",
-    "sinon-test": "^2.4.0",
-    "supertest": "^4.0.2"
+    "concurrently": "^9.2.1",
+    "should": "^13.2.3"
   }
 }

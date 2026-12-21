@@ -1,3 +1,4 @@
+const { describe, beforeEach, it } = require("node:test");
 const should = require("should");
 const profileModel = require("../../models/Profile");
 const schema = require("mongoose");
@@ -7,7 +8,7 @@ describe("profileModelTests", () => {
   beforeEach(() => {});
 
   const profilePayload = {
-    user: schema.Types.ObjectId(),
+    user: new schema.Types.ObjectId(),
     company: "ABC",
     location: "Earth",
     status: "something",
@@ -33,10 +34,9 @@ describe("profileModelTests", () => {
     }
   };
 
-  it("should validate a post with a user and title", done => {
+  it("should validate a post with a user and title", async () => {
     const m = new profileModel(profilePayload);
-    m.validate(err => {
-      should.not.exist(err);
+    await m.validate();
       m.user.should.equal(profilePayload.user);
       m.company.toString().should.equal(profilePayload.company);
       m.location.toString().should.equal(profilePayload.location);
@@ -48,7 +48,6 @@ describe("profileModelTests", () => {
       m.social.linkedin.should.equal(profilePayload.social.linkedin);
       m.social.github.should.equal(profilePayload.social.github);
 
-      done();
-    });
+
   });
 });

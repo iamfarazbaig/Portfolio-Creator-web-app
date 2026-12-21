@@ -1,4 +1,3 @@
 {
-    "jwtPrivateKey":"1234",
-    "db" : "mongodb://localhost/testing_tests"
+  "db": "mongodb://localhost/testing_tests"
 }
